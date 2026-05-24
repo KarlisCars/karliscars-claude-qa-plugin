@@ -1,0 +1,53 @@
+{
+  "name": "karliscars-claude-qa-plugin",
+  "version": "1.0.0",
+  "description": "QA-workflow commands, skills, agents, and hooks for Claude Code. Generates ISTQB-aligned test cases, reviews features for bugs, manages bug reports, and posts weekly digests to Notion.",
+  "author": "Karlis Cars <karlis.cars@testdevlab.com>",
+  "commands": [
+    ".claude/commands/new-test.md",
+    ".claude/commands/bug-report.md",
+    ".claude/commands/standup.md",
+    ".claude/commands/post-weekly-digest.md"
+  ],
+  "skills": [
+    ".claude/skills/test-generator/SKILL.md",
+    ".claude/skills/qa-review/SKILL.md",
+    ".claude/skills/code-review/SKILL.md",
+    ".claude/skills/weekly-narrative/skill.md"
+  ],
+  "agents": [
+    ".claude/agents/test-writer.md",
+    ".claude/agents/qa-reviewer.md",
+    ".claude/agents/dead-code-finder.md",
+    ".claude/agents/readme-writer.md"
+  ],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "command": ".claude/hooks/check-response-shape.sh",
+        "description": "Validates that every modified API route still returns the {success, data, error} envelope."
+      },
+      {
+        "matcher": "Write|Edit",
+        "command": ".claude/hooks/check-severity-enum.sh",
+        "description": "Ensures severity values in modified files are one of Critical / Major / Minor / Trivial."
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__notion__API-post-page",
+        "command": ".claude/hooks/validate-digest-shape.py",
+        "description": "Validates the weekly digest payload shape before posting to Notion."
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "command": ".claude/hooks/knowledge-keeper.py",
+        "description": "Extracts QA insights from the session and persists them to KNOWLEDGE.md."
+      }
+    ]
+  },
+  "settings": ".claude/settings.json"
+}
